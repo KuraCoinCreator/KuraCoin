@@ -450,7 +450,7 @@ async function loadLB(first){
    w.append(ic,tx,sc);el.appendChild(w);
   });
   if(d.myRank&&d.myRank>d.rows.length){const f=document.createElement('div');f.className='sub';f.style.marginTop='8px';f.textContent='Твоё место: '+d.myRank+' из '+d.players;el.appendChild(f)}
- }catch(e){if(first)el.textContent='Не удалось загрузить таблицу. Попробуй позже.'}
+ }catch(e){if(first)el.textContent='Не удалось загрузить таблицу ('+(e&&e.message||e)+'). Попробуй позже.'}
 }
 async function openLB(){
  const el=$('lbList');

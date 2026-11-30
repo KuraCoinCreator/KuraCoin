@@ -2,9 +2,10 @@
 // Без внешних зависимостей, нужен только Node.js 18+.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 
-const BOT_TOKEN = process.env.BOT_TOKEN;
+const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim().replace(/^["']|["']$/g, '');
 if (!BOT_TOKEN) { console.error('Задай переменную окружения BOT_TOKEN (токен бота из @BotFather)'); process.exit(1); }
 const PORT = process.env.PORT || 3000;
+console.log('BOT_TOKEN длина:', BOT_TOKEN.length, '(обычно 45-46), двоеточие есть:', BOT_TOKEN.includes(':'));
 const DATA = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 const PUB = path.join(__dirname, '..', 'public');
 const MAX_AGE = 3 * 24 * 3600; // сколько секунд initData считается свежей
@@ -59,6 +60,7 @@ async function api(req, res, url) {
   if (req.method !== 'POST') return send(res, 405, { error: 'method' });
   let b; try { b = await readBody(req); } catch (e) { return send(res, 400, { error: 'body' }); }
   const u = verify(b.initData);
+  console.log('[api]', url, u ? 'ok user ' + u.id : 'ОШИБКА ПОДПИСИ, длина initData=' + String(b.initData || '').length);
   if (!u) return send(res, 401, { error: 'auth' });
   const id = String(u.id);
   if (url === '/api/score') {
